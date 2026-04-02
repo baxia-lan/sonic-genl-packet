@@ -1,51 +1,23 @@
-"""
-Generic netlink packet handler — BUILD.bazel added on claude branch.
+"""sonic-genl-packet Debian packages — migrated from rules/sonic-genl-packet.mk."""
 
-Migration status: Phase 1 Bazel migration.
-Build type: cmake → dpkg-buildpackage → .deb
-"""
-
-load("@rules_foreign_cc//foreign_cc:cmake.bzl", "cmake")
 load("//rules/bazel/deb:deb.bzl", "deb_package_set")
 
 package(default_visibility = ["//visibility:public"])
 
-filegroup(
-    name = "all_srcs",
+deb_package_set(
+    name = "genl_packet_debs",
     srcs = glob(
         ["**/*"],
         exclude = [
             ".git/**",
-            "bazel-*/**",
-            "build/**",
+            "BUILD.bazel",
         ],
     ),
-)
-
-cmake(
-    name = "sonic-genl-packet_cmake",
-    srcs = [":all_srcs"],
-    lib_source = ":all_srcs",
-    cache_entries = {
-
-        "CMAKE_INSTALL_PREFIX": "/usr",
-    },
-    env = {"SOURCE_DATE_EPOCH": "0"},
-    visibility = ["//visibility:private"],
-)
-
-deb_package_set(
-    name = "sonic-genl-packet_debs",
-    srcs = [":all_srcs"],
+    build_deps = [],
     debian_dir = "debian",
-    version = "$(PKG_VERSION)",
-    declared_outputs = ["sonic-genl-packet.deb"],
+    declared_outputs = [
+        "sonic-genl-packet-tools_1.0.0_$(ARCH).deb",
+    ],
+    version = "1.0.0",
     visibility = ["//visibility:public"],
 )
-
-alias(
-    name = "sonic-genl-packet",
-    actual = ":sonic-genl-packet_debs",
-    visibility = ["//visibility:public"],
-)
-
